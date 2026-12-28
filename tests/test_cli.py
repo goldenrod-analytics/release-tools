@@ -74,7 +74,7 @@ def test_c1_prepare_reports_the_reserved_doi_and_the_drafts_link(
     assert f"/deposit/{draft.id}" in summary
     assert f"draft-id={draft.id}\n" in read(files["output"])
     assert f"doi={doi}\n" in read(files["output"])
-    assert list(draft.files.values()) == [("example-org/example-package-v0.1.0.zip", ARCHIVE)]
+    assert list(draft.files.values()) == [("example-package-v0.1.0.zip", ARCHIVE)]
     assert draft.metadata["related_identifiers"] == [
         {
             "identifier": "https://github.com/example-org/example-package/tree/v0.1.0",

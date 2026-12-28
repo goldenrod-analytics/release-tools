@@ -66,6 +66,8 @@ Source: <https://zenodo.org/api/vocabularies/licenses/apache-2.0>.
   number with that concept's latest published version, and for a version's record number with that
   version. Real Zenodo's behaviour here is not in the documentation above.
 - **The DOIs a publish returns:** the fake returns `doi` and `conceptdoi` in the publish response.
-- **A file name containing `/`:** Zenodo's own integration names archives `owner/repo-v0.1.0.zip`;
-  the script percent-encodes the `/` in the upload URL.
+- **A file name containing `/`: settled, it doesn't work.** Zenodo's own integration names archives
+  `owner/repo-v0.1.0.zip`. On 2026-12-28 the sandbox answered 404 to an upload named that way, with
+  the `/` percent-encoded (the `v0.1.0` run of `release-tools`). Archives are now named
+  `repo-v0.1.0.zip`, with no `/`.
 - **The status of a bucket upload:** the fake answers 201, and the script accepts 200 or 201.
