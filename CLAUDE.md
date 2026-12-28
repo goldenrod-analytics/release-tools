@@ -26,7 +26,9 @@ its `zenodo` environment, and calls the action for the work. That keeps the appr
 token's route in places GitHub documents, and GitHub fetches an action's files, script included, at
 the pinned version. Decided 2026-12-28; the reasons are in the packaging handoff.
 
-**Status: under construction.**
+**Status: ready to use, from `v1.0.0`.** The Zenodo action has archived a release on the Zenodo
+sandbox from start to finish. Adding a new version to an existing record is not yet tested on
+the sandbox; that happens before a project's first `0.2.0` (`tests/reference/README.md`).
 
 ### The documents, and what each owns
 
