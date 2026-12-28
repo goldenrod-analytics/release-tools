@@ -62,16 +62,26 @@ Source: <https://zenodo.org/api/vocabularies/licenses/apache-2.0>.
 
 ## Not documented: assumed by the fake, checked on the sandbox
 
-- **Looking up a DOI's record:** the fake answers `GET /api/records/:recid` for a concept's record
+Checked on the sandbox on 2026-12-28, through the `v0.1.1` release of `release-tools`: creating
+a draft with a reserved DOI, uploading an archive, publishing, and the two below marked
+**confirmed**. **Not yet checked: adding a new version to an existing record,** including
+reserving its DOI and removing the files Zenodo copies from the previous version. Deliberately
+left until a project's `0.2.0` needs it.
+
+- **Looking up a DOI's record: confirmed.** The sandbox redirects a concept's record number to its
+  latest version (`/api/records/671063` to `/api/records/671064`). The fake answers `GET /api/records/:recid` for a concept's record
   number with that concept's latest published version, and for a version's record number with that
   version. Real Zenodo's behaviour here is not in the documentation above.
-- **The DOIs a publish returns:** the fake returns `doi` and `conceptdoi` in the publish response.
+- **The DOIs a publish returns: confirmed.** The publish response carries `doi` and `conceptdoi`.
 - **A file name containing `/`: settled, it doesn't work.** Zenodo's own integration names archives
   `owner/repo-v0.1.0.zip`. On 2026-12-28 the sandbox answered 404 to an upload named that way, with
   the `/` percent-encoded (the `v0.1.0` run of `release-tools`). Archives are now named
   `repo-v0.1.0.zip`, with no `/`.
-- **The sandbox's DOI prefix is `10.5281`, not `10.5072`.** Zenodo's documentation shows a sandbox
-  DOI as `10.5072/zenodo.542201`, but the sandbox reserved `10.5281/zenodo.671064` for the `v0.1.1`
-  run of `release-tools` on 2026-12-28: the same prefix as production. The script accepts both.
-  The fake still answers with `10.5072`, as the documentation shows.
+- **On the sandbox, a draft's reserved DOI shows the wrong prefix.** For the `v0.1.1` run of
+  `release-tools` on 2026-12-28, the draft's `prereserve_doi` said `10.5281/zenodo.671064`, but
+  the DOI registered on publishing was `10.5072/zenodo.671064`: the sandbox's test prefix, the
+  one Zenodo's documentation shows. The number was right; only the prefix differed. On
+  production both should be `10.5281`, not yet confirmed. So before giving anyone a reserved
+  DOI, check it starts `10.5281/zenodo.` and its number matches the draft. The script accepts
+  either prefix in `CITATION.cff`.
 - **The status of a bucket upload:** the fake answers 201, and the script accepts 200 or 201.
