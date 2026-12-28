@@ -1,4 +1,4 @@
-> **Copied from `goldenrod-analytics/house-style` at commit 0b5bedd.** Edit it there, not here; this copy is overwritten by `sync.py`.
+> **Copied from `goldenrod-analytics/house-style` at commit d22217e.** Edit it there, not here; this copy is overwritten by `sync.py`.
 
 # Working agreements
 
@@ -145,6 +145,10 @@ argument just outside its valid range. Fix it at the source; do not silence it.
   else: not code, documents, commit messages, branch names or pull requests. Where the machine-wide
   commit check protects a name, the repository's `.commit-check-allow` lists it, so the exception
   is a visible decision in that repository's history rather than a one-time override.
+- **A second exception: acknowledging the funding.** When the human decides a package should
+  acknowledge the grant or award that funded it, the acknowledgement goes in its README, and in
+  the archive record, such as Zenodo's, through the release workflow. Copy it exactly as given;
+  a funder often specifies the wording. It names the award, not the client or the engagement.
 - **No business documents or terms.** Proposals, statements of work, quotes, contracts and
   invoices stay out of git, and so do the prices, rates, hours and budgets in them. That holds for
   files, commit messages, branch names and pull requests. Business development usually lives apart
@@ -189,8 +193,9 @@ repository is or will be public. A document states an intention; only the settin
 Check the fact with `gh repo view` rather than inferring it, and let the human decide when it
 changes.
 
-This rule exists because it was broken: `gddkit` was created public on the strength of two documents
-saying it would be, while its sibling was private.
+This rule exists because it was broken: one repository was created public on the strength of two
+documents saying it would be, while its sibling was private. It was made private again, and when
+the two go public is the human's decision.
 
 ---
 
