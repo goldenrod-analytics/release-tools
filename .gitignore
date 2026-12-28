@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Anything a Zenodo run might leave behind locally; tokens live in GitHub's settings, never here
+.env
+*.token
+
+# OS and editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

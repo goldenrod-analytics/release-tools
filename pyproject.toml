@@ -1,0 +1,29 @@
+[project]
+name = "goldenrod-release-tools"
+version = "0.0.0"          # releases are git tags (v1.0.0, ...); this is not a published package
+description = "Shared GitHub Actions workflows for Goldenrod Analytics projects"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = [
+  "pyyaml>=6",             # reads CITATION.cff; the standard library has no YAML reader
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "mypy>=1.11",
+  "ruff>=0.6",
+  "types-PyYAML",
+]
+
+[tool.uv]
+package = false            # scripts and tests only; nothing here is installed as a package
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
