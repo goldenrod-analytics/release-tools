@@ -11,8 +11,10 @@ authors:
   - given-names: Melanie
     family-names: Kammerer
     affiliation: Goldenrod Analytics
+    orcid: "https://orcid.org/0000-0002-0678-9087"
   - given-names: Tim
     family-names: Farkas
     affiliation: Goldenrod Analytics
+    orcid: "https://orcid.org/0000-0002-5342-0194"
 license: Apache-2.0
 repository-code: "https://github.com/goldenrod-analytics/release-tools"
