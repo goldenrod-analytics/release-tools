@@ -1,4 +1,4 @@
-> **Copied from `goldenrod-analytics/house-style` at commit 4a9b172.** Edit it there, not here; this copy is overwritten by `sync.py`.
+> **Copied from `goldenrod-analytics/house-style` at commit 52debbe.** Edit it there, not here; this copy is overwritten by `sync.py`.
 
 # Writing style
 
@@ -193,6 +193,50 @@ already taught the reader.
    A regression test *is* a test, so the disguise has nothing to hide behind and the image
    says nothing. The real point was stranded after the dash, where a skimmer would never
    reach it.
+
+---
+
+## A status summary is sentences, not table cells
+
+When reporting where work stands, what is left, or what comes next, write each item as one
+or two full sentences: what the thing is, what it does, and whether it is written, run,
+both or neither. Labels borrowed from our own documents ("method 1", "the cleaning script",
+"P-007") count as jargon under the plain-language rule above, and need their meaning in the
+same sentence.
+
+**Tables are where this rule breaks most.** A cell has room for a label and not for its
+explanation, so the explanation is what gets squeezed out. Keep tables for short facts that
+need no explaining, such as dates, counts and file names. Anything a reader has to
+understand before they can decide goes in bullets with whole sentences.
+
+The reader this matters most for is the one who wrote the plan and has been away from it for
+three weeks. They remember the shape of the work, not its labels.
+
+### Example (adapted from an actual status review, with the project's details changed)
+
+> **Before** (two cells of a status table):
+>
+> | Objective | Left |
+> | --- | --- |
+> | Readers and refactor | … The cleaning script for all five sites. |
+> | Habitat maps | … Method 1 drafted on site B. Its change maps follow the old direction. |
+>
+> **After:**
+>
+> - **The cleaning script** is one Python script that reads every site's raw survey files with
+>   the reader functions, checks them against the table of visits, and writes the cleaned
+>   tables to `outputs/`. Not written yet. Once written, running it on all five sites takes
+>   minutes.
+> - **A corrected version of the original method ("method 1") is drafted on site B.** Its change
+>   maps compare this year's plant cover with last year's. At the last review meeting the
+>   reviewers asked instead for this year's cover to be shown on its own, as present, absent or
+>   not surveyed, and for the year-on-year comparison to move to a separate map. So the change
+>   maps need redoing; its cover maps are fine.
+
+"The cleaning script for all five sites" did not say whether the script was to be written or
+run. "Follow the old direction" pointed at a decision the reader had to go and find, and did
+not say what the maps show or what has to change. Both cells were accurate. Neither could be
+acted on.
 
 ---
 
