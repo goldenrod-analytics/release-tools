@@ -4,9 +4,11 @@ Shared GitHub Actions for Goldenrod Analytics projects. Each project calls an ac
 of keeping its own copy, so a fix is made once and reaches every project as a pull request of its
 own.
 
-**Status: under construction.** Nothing here is ready to use yet.
+**Status: ready to use, from `v1.0.0`.** The Zenodo action has archived a release on the Zenodo
+sandbox from start to finish. Adding a new version to an existing record is not yet tested on
+the sandbox; that happens before a project's first `0.2.0` (`tests/reference/README.md`).
 
-## What is planned
+## What it offers
 
 **Archiving releases on Zenodo** (`zenodo/`). When a project publishes a GitHub release, the action reads the
 project's `CITATION.cff` and archives the release on [Zenodo](https://zenodo.org), so each version
@@ -17,7 +19,7 @@ public until a person chooses:
    release's source archive, and reserves the version's DOI.
 2. **Publish**, started by hand from the project's Actions page, after approval: publishes the draft.
 
-## How a project will use it
+## How a project uses it
 
 A project adds one workflow file with two jobs. Each uses a pinned version of the action; the
 publish job also names the project's `zenodo` environment, whose required reviewers must approve
