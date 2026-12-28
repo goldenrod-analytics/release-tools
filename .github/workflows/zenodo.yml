@@ -1,0 +1,51 @@
+# Archive this repository's own releases on Zenodo, with the action it provides.
+#
+# Publishing a GitHub release runs "prepare": an unpublished draft with a reserved DOI.
+# Starting "publish" by hand from the Actions page, after approval from the zenodo environment's
+# reviewers, publishes that draft.
+#
+# Target: SANDBOX. This is the test that the action works on GitHub before projects rely on it.
+# Nothing published on the sandbox gets a real DOI.
+
+name: Zenodo
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      draft_id:
+        description: "The draft's number, from the prepare run's summary"
+        required: true
+      tag:
+        description: "The release tag, such as v0.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: goldenrod-analytics/release-tools/zenodo@v0.1.0
+        with:
+          step: prepare
+          target: sandbox
+          token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+          tag: ${{ github.event.release.tag_name }}
+          prerelease: ${{ github.event.release.prerelease }}
+
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: zenodo # the approval gate: keep this line
+    steps:
+      - uses: goldenrod-analytics/release-tools/zenodo@v0.1.0
+        with:
+          step: publish
+          target: sandbox
+          token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+          tag: ${{ inputs.tag }}
+          draft-id: ${{ inputs.draft_id }}
