@@ -70,4 +70,8 @@ Source: <https://zenodo.org/api/vocabularies/licenses/apache-2.0>.
   `owner/repo-v0.1.0.zip`. On 2026-12-28 the sandbox answered 404 to an upload named that way, with
   the `/` percent-encoded (the `v0.1.0` run of `release-tools`). Archives are now named
   `repo-v0.1.0.zip`, with no `/`.
+- **The sandbox's DOI prefix is `10.5281`, not `10.5072`.** Zenodo's documentation shows a sandbox
+  DOI as `10.5072/zenodo.542201`, but the sandbox reserved `10.5281/zenodo.671064` for the `v0.1.1`
+  run of `release-tools` on 2026-12-28: the same prefix as production. The script accepts both.
+  The fake still answers with `10.5072`, as the documentation shows.
 - **The status of a bucket upload:** the fake answers 201, and the script accepts 200 or 201.
