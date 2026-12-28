@@ -29,7 +29,7 @@ jobs:
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
     steps:
-      - uses: goldenrod-analytics/release-tools/zenodo@v0.1.0
+      - uses: goldenrod-analytics/release-tools/zenodo@v0.1.1
         with:
           step: prepare
           target: sandbox
@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: zenodo # the approval gate: keep this line
     steps:
-      - uses: goldenrod-analytics/release-tools/zenodo@v0.1.0
+      - uses: goldenrod-analytics/release-tools/zenodo@v0.1.1
         with:
           step: publish
           target: sandbox

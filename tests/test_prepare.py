@@ -12,7 +12,7 @@ from fake_zenodo import FakeZenodo
 
 import zenodo_release as zr
 
-NAME = "example-org/example-package-v0.1.0.zip"
+NAME = "example-package-v0.1.0.zip"
 
 
 def run_prepare(
@@ -80,19 +80,22 @@ def test_16_an_already_archived_version_is_refused(zenodo: zr.Zenodo, fake: Fake
 # 17. A new version holds only the new archive: the files Zenodo copies from the previous
 #     version are removed.
 def test_17_a_new_version_holds_only_the_new_archive(zenodo: zr.Zenodo, fake: FakeZenodo) -> None:
-    first = fake.existing_release("0.1.0", {"example-org/example-package-v0.1.0.zip": b"old"})
+    first = fake.existing_release("0.1.0", {"example-package-v0.1.0.zip": b"old"})
     c = citation(version="0.2.0", doi=f"10.5072/zenodo.{first.conceptrecid}")
     run_prepare(zenodo, c, earlier=True, tag="v0.2.0")
     (draft,) = fake.drafts()
-    assert list(draft.files.values()) == [("example-org/example-package-v0.2.0.zip", ARCHIVE)]
+    assert list(draft.files.values()) == [("example-package-v0.2.0.zip", ARCHIVE)]
     assert len(first.files) == 1  # the published version is untouched
 
 
-# 18. The archive is named the way Zenodo's own GitHub integration names it.
-def test_18_the_archive_is_named_like_zenodos_integration(
+# 18. The archive is named "repository-tag.zip". Zenodo's own GitHub integration puts the owner
+#     in front ("owner/repository-tag.zip"), but the sandbox answered 404 to an upload whose name
+#     held a "/" (2026-12-28, the v0.1.0 run of release-tools), so the name has no "/" at all.
+def test_18_the_archive_is_named_repository_and_tag_with_no_slash(
     zenodo: zr.Zenodo, fake: FakeZenodo
 ) -> None:
     assert zr.archive_name("example-org", "example-package", "v0.1.0") == NAME
+    assert "/" not in NAME
     run_prepare(zenodo, citation())
     (draft,) = fake.drafts()
     assert list(draft.files.values()) == [(NAME, ARCHIVE)]

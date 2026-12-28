@@ -192,8 +192,13 @@ def zenodo_url(target: str) -> str:
 
 
 def archive_name(owner: str, repo: str, tag: str) -> str:
-    """The archive's name on Zenodo, as Zenodo's own GitHub integration names it."""
-    return f"{owner}/{repo}-{tag}.zip"
+    """The archive's name on Zenodo: "repository-tag.zip".
+
+    Zenodo's own GitHub integration also puts the owner in front ("owner/repository-tag.zip"), but
+    the sandbox answered 404 to an upload whose name held a "/", so the owner is left out. It is
+    still part of the record, in the link back to the release.
+    """
+    return f"{repo}-{tag}.zip"
 
 
 # --- talking to Zenodo --------------------------------------------------------------------------

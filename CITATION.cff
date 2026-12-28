@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata from this file."
 type: software
 title: release-tools
-version: 0.1.0
+version: 0.1.1
 abstract: >-
   Shared GitHub Actions for Goldenrod Analytics projects. The first archives a project's GitHub
   releases on Zenodo in two steps: it prepares an unpublished draft with a reserved DOI when a
