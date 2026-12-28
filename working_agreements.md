@@ -1,4 +1,4 @@
-> **Copied from `goldenrod-analytics/house-style` at commit 5419847.** Edit it there, not here; this copy is overwritten by `sync.py`.
+> **Copied from `goldenrod-analytics/house-style` at commit 0b5bedd.** Edit it there, not here; this copy is overwritten by `sync.py`.
 
 # Working agreements
 
@@ -139,6 +139,12 @@ argument just outside its valid range. Fix it at the source; do not silence it.
   only on GitHub ever passes through git, so care has to cover those.
 - **Naming a pest and a region is fine.** Alfalfa weevil in New Mexico is published science. Naming
   the institution, the engagement, or the people paying for the work is not.
+- **One exception: a client who is an author of the software.** When a client's people helped make
+  a package and the human decides they are its authors, their names and affiliations go in that
+  repository's `CITATION.cff`, and in the archive record built from it, such as Zenodo's. Nowhere
+  else: not code, documents, commit messages, branch names or pull requests. Where the machine-wide
+  commit check protects a name, the repository's `.commit-check-allow` lists it, so the exception
+  is a visible decision in that repository's history rather than a one-time override.
 - **No business documents or terms.** Proposals, statements of work, quotes, contracts and
   invoices stay out of git, and so do the prices, rates, hours and budgets in them. That holds for
   files, commit messages, branch names and pull requests. Business development usually lives apart
