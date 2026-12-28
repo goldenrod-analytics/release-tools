@@ -79,6 +79,13 @@ class FakeZenodo:
     def calls(self, method: str, contains: str = "") -> list[Request]:
         return [r for r in self.requests if r.method == method and contains in r.path]
 
+    def creates(self) -> list[Request]:
+        """Requests that create a brand-new record: the exact path, not one that merely starts
+        with it, as a new version's does."""
+        return [
+            r for r in self.requests if r.method == "POST" and r.path == "/api/deposit/depositions"
+        ]
+
     # --- the transport ------------------------------------------------------------------------
 
     def __call__(
