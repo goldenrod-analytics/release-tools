@@ -1,0 +1,84 @@
+name: Archive a release on Zenodo
+description: >
+  Prepare an unpublished Zenodo draft for a GitHub release, with its DOI reserved, or publish a
+  draft that was prepared earlier. Reads the project's CITATION.cff at the release tag.
+
+inputs:
+  step:
+    description: "'prepare' (run when a release is published) or 'publish' (run by hand, after approval)."
+    required: true
+  target:
+    description: "'sandbox' or 'production'. Required, so nothing is published for real by accident."
+    required: true
+  token:
+    description: "The Zenodo personal access token, passed from a secret. Never printed."
+    required: true
+  tag:
+    description: "The release tag, such as v0.1.0."
+    required: true
+  prerelease:
+    description: "'true' for a GitHub pre-release, which is skipped."
+    required: false
+    default: "false"
+  acknowledgement:
+    description: "Funding or other acknowledgement, copied exactly into the record's notes."
+    required: false
+    default: ""
+  draft-id:
+    description: "For 'publish': the draft's number, which the prepare step reported."
+    required: false
+    default: ""
+
+outputs:
+  draft-id:
+    description: "The prepared draft's number."
+    value: ${{ steps.run.outputs.draft-id }}
+  doi:
+    description: "The version's DOI: reserved after 'prepare', registered after 'publish'."
+    value: ${{ steps.run.outputs.doi }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v5
+
+    # Inputs reach the shell only through environment variables, never through ${{ }} inside a
+    # script, so a tag or an acknowledgement can't inject commands.
+    - name: Fetch CITATION.cff and the source archive at the release tag
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPOSITORY: ${{ github.repository }}
+        TAG: ${{ inputs.tag }}
+        STEP: ${{ inputs.step }}
+      run: |
+        set -euo pipefail
+        curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+          "https://api.github.com/repos/$REPOSITORY/contents/CITATION.cff?ref=$TAG" \
+          -o "$RUNNER_TEMP/CITATION.cff"
+        if [ "$STEP" = prepare ]; then
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$REPOSITORY/zipball/$TAG" -o "$RUNNER_TEMP/archive.zip"
+          # Any earlier full release means this one is not the first (approved test 13).
+          earlier=$(gh release list -R "$REPOSITORY" --exclude-pre-releases --limit 1000 \
+            --json tagName --jq "[.[] | select(.tagName != \"$TAG\")] | length")
+          echo "EARLIER_RELEASES=$earlier" >> "$GITHUB_ENV"
+        fi
+
+    - name: Run the ${{ inputs.step }} step
+      id: run
+      shell: bash
+      env:
+        ZENODO_TOKEN: ${{ inputs.token }}
+        ZR_STEP: ${{ inputs.step }}
+        ZR_TARGET: ${{ inputs.target }}
+        ZR_TAG: ${{ inputs.tag }}
+        ZR_PRERELEASE: ${{ inputs.prerelease }}
+        ZR_ACKNOWLEDGEMENT: ${{ inputs.acknowledgement }}
+        ZR_DRAFT_ID: ${{ inputs.draft-id }}
+        ZR_REPOSITORY: ${{ github.repository }}
+        ZR_SERVER: ${{ github.server_url }}
+        ZR_SCRIPT: ${{ github.action_path }}/../zenodo_release.py
+      run: |
+        uv run --no-project --with "pyyaml>=6" python "$ZR_SCRIPT" \
+          --citation "$RUNNER_TEMP/CITATION.cff" --archive "$RUNNER_TEMP/archive.zip"

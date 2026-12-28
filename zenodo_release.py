@@ -14,13 +14,17 @@ Where each Zenodo and CITATION.cff value comes from is recorded in tests/referen
 
 from __future__ import annotations
 
+import argparse
 import html
 import json
+import os
 import re
+import sys
 import urllib.error
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
@@ -355,3 +359,108 @@ def publish(z: Zenodo, draft_id: int, c: Citation, *, tag: str) -> Published:
         )
     done = z.request("POST", f"/api/deposit/depositions/{draft_id}/actions/publish", expect=(202,))
     return Published(version_doi=str(done["doi"]), concept_doi=str(done["conceptdoi"]))
+
+
+# --- the command line the action runs -----------------------------------------------------------
+
+STEPS = ("prepare", "publish")
+
+
+def main(
+    argv: list[str] | None = None,
+    env: Mapping[str, str] | None = None,
+    *,
+    transport: Transport = urllib_transport,
+) -> int:
+    """Run one step, as the action does: settings come from environment variables, and results go
+    where GitHub shows them (the step summary and the step outputs). Returns the exit code."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
+    parser.add_argument("--citation", type=Path, required=True)
+    parser.add_argument("--archive", type=Path, required=True)
+    args = parser.parse_args(argv)
+    env = os.environ if env is None else env
+    token = env.get("ZENODO_TOKEN", "")
+    try:
+        _run(args.citation, args.archive, env, token, transport)
+    except SkipRelease as skip:
+        _summary(env, f"**Skipped.** {skip}")
+        return 0
+    except (ReleaseError, CitationError) as error:
+        message = _redact(str(error), token)
+        print(f"::error::{message}", file=sys.stderr)
+        _summary(env, f"**Failed.** {message}")
+        return 1
+    return 0
+
+
+def _run(
+    citation_path: Path,
+    archive_path: Path,
+    env: Mapping[str, str],
+    token: str,
+    transport: Transport,
+) -> None:
+    step = env.get("ZR_STEP", "")
+    if step not in STEPS:
+        raise ReleaseError(f"the step must be 'prepare' or 'publish', not {step!r}")
+    base = zenodo_url(env.get("ZR_TARGET", ""))
+    if step == "publish" and not env.get("ZR_DRAFT_ID", "").strip().isdigit():
+        raise ReleaseError("publishing needs the draft's number, which the prepare step reported")
+    c = read_citation(citation_path.read_text(encoding="utf-8"))
+    tag = env.get("ZR_TAG", "")
+    check_release(tag, c, prerelease=env.get("ZR_PRERELEASE", "false").lower() == "true")
+    z = Zenodo(base, token, transport=transport)
+
+    if step == "prepare":
+        owner, repo = env.get("ZR_REPOSITORY", "").split("/", 1)
+        server = env.get("ZR_SERVER", "https://github.com")
+        prepared = prepare(
+            z,
+            c,
+            tag=tag,
+            archive=archive_path.read_bytes(),
+            archive_name=archive_name(owner, repo, tag),
+            acknowledgement=env.get("ZR_ACKNOWLEDGEMENT", ""),
+            release_url=f"{server}/{owner}/{repo}/tree/{tag}",
+            earlier_release_exists=int(env.get("EARLIER_RELEASES", "0") or 0) > 0,
+        )
+        _outputs(env, {"draft-id": str(prepared.draft_id), "doi": prepared.reserved_doi})
+        _summary(
+            env,
+            f"**Prepared {c.title} {c.version} on Zenodo, unpublished.**\n\n"
+            f"- Reserved DOI: `{prepared.reserved_doi}`. It works only once the draft is published.\n"
+            f"- Draft: {prepared.draft_url}\n"
+            f"- Draft number, for the publish step: `{prepared.draft_id}`\n",
+        )
+    else:
+        published = publish(z, int(env["ZR_DRAFT_ID"]), c, tag=tag)
+        _outputs(env, {"draft-id": env["ZR_DRAFT_ID"], "doi": published.version_doi})
+        _summary(
+            env,
+            f"**Published {c.title} {c.version} on Zenodo.**\n\n"
+            f"- This version's DOI: `{published.version_doi}`\n"
+            f"- Concept DOI, for all versions: `{published.concept_doi}`\n",
+        )
+
+
+def _redact(text: str, token: str) -> str:
+    return text.replace(token, "***") if token.strip() else text
+
+
+def _summary(env: Mapping[str, str], markdown: str) -> None:
+    path = env.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(markdown + "\n")
+    print(markdown)
+
+
+def _outputs(env: Mapping[str, str], values: dict[str, str]) -> None:
+    path = env.get("GITHUB_OUTPUT")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.writelines(f"{key}={value}\n" for key, value in values.items())
+
+
+if __name__ == "__main__":
+    sys.exit(main())

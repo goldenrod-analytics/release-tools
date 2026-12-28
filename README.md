@@ -1,14 +1,14 @@
 # release-tools
 
-Shared GitHub Actions workflows for Goldenrod Analytics projects. Each project calls a workflow
-here instead of keeping its own copy, so a fix is made once and reaches every project as a pull
-request of its own.
+Shared GitHub Actions for Goldenrod Analytics projects. Each project calls an action here instead
+of keeping its own copy, so a fix is made once and reaches every project as a pull request of its
+own.
 
 **Status: under construction.** Nothing here is ready to use yet.
 
 ## What is planned
 
-**Archiving releases on Zenodo.** When a project publishes a GitHub release, the workflow reads the
+**Archiving releases on Zenodo** (`zenodo/`). When a project publishes a GitHub release, the action reads the
 project's `CITATION.cff` and archives the release on [Zenodo](https://zenodo.org), so each version
 gets a citable DOI and all versions share one concept DOI. It works in two steps, so nothing becomes
 public until a person chooses:
@@ -19,13 +19,40 @@ public until a person chooses:
 
 ## How a project will use it
 
-A project adds one short workflow file that names a pinned version of the shared workflow, for
-example:
+A project adds one workflow file with two jobs. Each uses a pinned version of the action; the
+publish job also names the project's `zenodo` environment, whose required reviewers must approve
+before anything is published:
 
 ```yaml
+on:
+  release: {types: [published]}
+  workflow_dispatch:
+    inputs: {draft_id: {required: true}, tag: {required: true}}
 jobs:
-  zenodo:
-    uses: goldenrod-analytics/release-tools/.github/workflows/zenodo.yml@v1.0.0
+  prepare:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: goldenrod-analytics/release-tools/zenodo@v1.0.0
+        with:
+          step: prepare
+          target: sandbox            # or production
+          token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+          tag: ${{ github.event.release.tag_name }}
+          prerelease: ${{ github.event.release.prerelease }}
+          acknowledgement: "Funded by ..."
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: zenodo              # the approval gate: keep this line
+    steps:
+      - uses: goldenrod-analytics/release-tools/zenodo@v1.0.0
+        with:
+          step: publish
+          target: sandbox
+          token: ${{ secrets.ZENODO_SANDBOX_TOKEN }}
+          tag: ${{ inputs.tag }}
+          draft-id: ${{ inputs.draft_id }}
 ```
 
 Pinning an exact version means nothing changes in a project until it chooses to. Dependabot, set
