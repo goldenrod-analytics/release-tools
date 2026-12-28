@@ -33,7 +33,7 @@ def run_prepare(
 # 12. No DOI in CITATION.cff and no earlier release: a new record is created.
 def test_12_a_first_release_creates_a_new_record(zenodo: zr.Zenodo, fake: FakeZenodo) -> None:
     run_prepare(zenodo, citation())
-    assert len(fake.calls("POST", "/api/deposit/depositions")) == 1
+    assert len(fake.creates()) == 1
     assert fake.calls("POST", "newversion") == []
     (draft,) = fake.drafts()
     assert draft.metadata["title"] == "example-package"
@@ -52,7 +52,7 @@ def test_14_a_concept_doi_adds_a_new_version(zenodo: zr.Zenodo, fake: FakeZenodo
     c = citation(version="0.2.0", doi=f"10.5072/zenodo.{first.conceptrecid}")
     run_prepare(zenodo, c, earlier=True, tag="v0.2.0")
     assert len(fake.calls("POST", f"/{first.id}/actions/newversion")) == 1
-    assert fake.calls("POST", "/api/deposit/depositions") == []  # no brand-new record
+    assert fake.creates() == []  # no brand-new record
     (draft,) = fake.drafts()
     assert draft.conceptrecid == first.conceptrecid
     assert draft.metadata["version"] == "0.2.0"
