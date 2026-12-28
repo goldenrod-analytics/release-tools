@@ -1,4 +1,4 @@
-> **Copied from `goldenrod-analytics/house-style` at commit 66d74c2.** Edit it there, not here; this copy is overwritten by `sync.py`.
+> **Copied from `goldenrod-analytics/house-style` at commit 5419847.** Edit it there, not here; this copy is overwritten by `sync.py`.
 
 # Working agreements
 
@@ -139,6 +139,12 @@ argument just outside its valid range. Fix it at the source; do not silence it.
   only on GitHub ever passes through git, so care has to cover those.
 - **Naming a pest and a region is fine.** Alfalfa weevil in New Mexico is published science. Naming
   the institution, the engagement, or the people paying for the work is not.
+- **No business documents or terms.** Proposals, statements of work, quotes, contracts and
+  invoices stay out of git, and so do the prices, rates, hours and budgets in them. That holds for
+  files, commit messages, branch names and pull requests. Business development usually lives apart
+  from the project's repository. When the two share one, the business documents go in a git-ignored
+  folder (`sow/`, for example), and the project's `CLAUDE.md` names it. The machine-wide commit check
+  blocks a few business phrases, but not a price.
 - **Write every commit as one a stranger will read.** Some of our repositories will be published,
   and there is no cleanup pass before that. The rule is the same whatever a repository's visibility
   happens to be today, and it applies from the first commit.
@@ -206,6 +212,25 @@ Trunk-based: feature branches and `main`.
 ### Stacked pull requests: retarget before merging, then rebase
 
 A stacked pull request is one whose base is another pull request's branch rather than `main`.
+
+**Where approvals are required and a new commit dismisses them, merge an approved stack with merge
+commits instead, and skip everything below.** In such a repository, such as `goldenrod-governance`,
+each step below would make the other Member approve the upper pull request again. GitHub dismisses
+an approval when new commits are pushed, and also when the point where the branch meets `main`
+moves. A squash merge of the lower pull request moves that point, and so do the rebase and a change
+of base before the lower one merges. Instead:
+
+1. Merge the lower pull request on GitHub with "Create a merge commit", with the repository's
+   automatic branch deletion on.
+2. Leave the upper pull request's base alone. GitHub moves it to `main` itself when the lower branch
+   is deleted, and the point where it meets `main` stays the same, so its approval stands.
+3. Check that the upper pull request now targets `main` and is still approved, then merge it the
+   same way.
+
+Simulate the stack in a scratch clone first: for each pull request, its merge base with its base
+branch now and with `main` after the merges below it, which must match, and whether each merge is
+clean. This worked for a stack of four on 2026-10-08. A placeholder left for after approval forces a
+second approval just the same, so fill every one before review.
 
 **After a rebase merge of the lower branch, `git rebase main` on the upper branch is clean.** GitHub
 rewrites every commit id when it rebase merges, but each commit's diff is unchanged, so git
